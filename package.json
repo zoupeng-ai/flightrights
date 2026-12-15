@@ -9,6 +9,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
+    "judge:verify": "node scripts/judge-verify.mjs",
     "sync-docs": "mkdir -p docs/js && cp src/rules.mjs src/letter.mjs src/presets.mjs docs/js/"
   },
   "keywords": [

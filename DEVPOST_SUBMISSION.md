@@ -13,8 +13,23 @@ Every December holiday season, millions of travelers face flight delays, cancell
 - **Live Cross-Origin Consent-Card Federation with `ContractLens`:**
   - Travelers can click **"Check Airline Voucher Fine Print via ContractLens"**, approve a transparent **Visitor Consent Card** (showing target origin, action name, and first-140-char sanitized preview with zero passenger PII), and invoke `https://zoupeng-ai.github.io/contractlens/bridge/action-bridge.html` live over `postMessage` to detect arbitration waivers, unilateral modification traps, and AI-training clauses before signing an airline voucher!
 
+## Official Open Agentic Web Directory Approval (Triple-Merged Triad)
+- **FlightRights Directory Listing (APPROVED & MERGED):** https://github.com/cognizant-ai-labs/agentic-web/pull/239 — independently reviewed, **APPROVED**, and **MERGED** by maintainer **`ofrancon`** on **`2026-12-16`** (merge commit `6b341e3499ef17f37aac5b4e4e17bab3042df972`) into `cognizant-ai-labs/agentic-web/docs/agentic_websites.md`.
+
+| Peer Site | Role in Federated Triad | Official Directory PR | Status | Merge Evidence |
+| :--- | :--- | :--- | :---: | :--- |
+| **AgenticMesh** | Release Coordinator + MVP 0.3 Validator Studio | `cognizant-ai-labs/agentic-web#237` | **MERGED** | Listed in `docs/agentic_websites.md` (`validation.gen.mjs` 0 errors) |
+| **ContractLens** | Bilingual Contract & Voucher Fine-Print Auditor | `cognizant-ai-labs/agentic-web#238` | **MERGED** | Listed in `docs/agentic_websites.md` (`check_partner.mjs` OK) |
+| **FlightRights** | Multi-Jurisdiction Passenger Rights & Cash Refund Advisor | `cognizant-ai-labs/agentic-web#239` | **MERGED** | Approved & merged by `ofrancon` (`2026-12-16`, commit `6b341e3499ef17f37aac5b4e4e17bab3042df972`) |
+
+## Judge Verification & Architecture
+- **1-Command Judge Verification:** Run `npm run judge:verify` to execute the full automated unit test suite, OAW MVP Profile 0.3 discovery & manifest conformance checks (`.well-known/*`, `agent-manifest.json`, `flightrights.network.json`, `links.json`, `bridge/*`), `docs/.nojekyll` + `docs/architecture.svg` checks, and zero-CDN / zero-workflow hygiene checks.
+- **Zero-External-Asset Architecture Diagram:** `docs/architecture.svg` (`https://zoupeng-ai.github.io/flightrights/architecture.svg`) illustrates `.well-known/*` discovery, Visitor Consent Card ActionBridge federation to `ContractLens`, and the zero-key deterministic browser runtime.
+
 ## Links
+- **Official Open Agentic Web Directory PR (MERGED):** https://github.com/cognizant-ai-labs/agentic-web/pull/239 (`6b341e3499ef17f37aac5b4e4e17bab3042df972`)
 - **Live Agentic Website:** https://zoupeng-ai.github.io/flightrights/
+- **Architecture Diagram (SVG):** https://zoupeng-ai.github.io/flightrights/architecture.svg
 - **GitHub Repository (MIT):** https://github.com/zoupeng-ai/flightrights
-- **Federated Peer (`ContractLens`):** https://zoupeng-ai.github.io/contractlens/
-- **Federated Peer (`AgenticMesh`):** https://zoupeng-ai.github.io/agentic-mesh/
+- **Federated Peer (`ContractLens` — PR #238 MERGED):** https://zoupeng-ai.github.io/contractlens/
+- **Federated Peer (`AgenticMesh` — PR #237 MERGED):** https://zoupeng-ai.github.io/agentic-mesh/

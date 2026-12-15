@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-label="FlightRights Open Agentic Web MVP Profile 0.3 Architecture">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="100%" stop-color="#16213e" />
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="500" rx="16" fill="url(#bg)" />
+  <rect x="16" y="16" width="928" height="468" rx="12" fill="none" stroke="#273659" stroke-width="1.5" />
+
+  <text x="40" y="54" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800">FlightRights — Open Agentic Web MVP Profile 0.3 Architecture</text>
+  <text x="40" y="76" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="12">Official Directory PR #239 (APPROVED &amp; MERGED by ofrancon · 2026-12-16) · Zero-Commission Browser Engine</text>
+
+  <!-- Discovery Layer -->
+  <rect x="40" y="100" width="260" height="150" rx="12" fill="#101a33" stroke="#38bdf8" stroke-width="1.5" />
+  <text x="58" y="126" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="13" font-weight="700">1. OAW 0.3 Discovery</text>
+  <text x="58" y="150" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5">• /.well-known/agent-manifest.json</text>
+  <text x="58" y="170" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5">• /.well-known/agent-card.json</text>
+  <text x="58" y="190" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5">• /.well-known/nsdeploy.json</text>
+  <text x="58" y="210" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5">• /flightrights.network.json</text>
+  <text x="58" y="230" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">• /links.json (peer_policy: closed)</text>
+
+  <!-- Statutory Runtime -->
+  <rect x="350" y="100" width="260" height="150" rx="12" fill="#101a33" stroke="#22c55e" stroke-width="1.5" />
+  <text x="368" y="126" fill="#4ade80" font-family="ui-monospace, monospace" font-size="13" font-weight="700">2. Zero-Key Statutory Engine</text>
+  <text x="368" y="150" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">• EU261 / UK261 / US DOT / Montreal</text>
+  <text x="368" y="170" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">• China CAAC &amp; 1,519 SDR Baggage</text>
+  <text x="368" y="190" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">• EN/ZH Formal Demand Letters</text>
+  <text x="368" y="210" fill="#86efac" font-family="ui-monospace, monospace" font-size="11">• Zero boarding-pass server uploads</text>
+  <text x="368" y="230" fill="#86efac" font-family="ui-monospace, monospace" font-size="11">• Optional BYOK (sessionStorage only)</text>
+
+  <!-- Read-only Action Bridge -->
+  <rect x="660" y="100" width="260" height="150" rx="12" fill="#101a33" stroke="#818cf8" stroke-width="1.5" />
+  <text x="678" y="126" fill="#a5b4fc" font-family="ui-monospace, monospace" font-size="13" font-weight="700">3. Read-Only ActionBridge</text>
+  <text x="678" y="150" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">• /bridge/action-bridge.html</text>
+  <text x="678" y="170" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">• evaluate_disruption (read-only)</text>
+  <text x="678" y="190" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">• generate_claim_letter</text>
+  <text x="678" y="210" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">• list_jurisdictions</text>
+  <text x="678" y="230" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="11">• Fail-closed on unknown/write actions</text>
+
+  <!-- Consent Boundary -->
+  <rect x="40" y="286" width="880" height="58" rx="10" fill="#172546" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="480" y="311" text-anchor="middle" fill="#fde68a" font-family="ui-monospace, monospace" font-size="13" font-weight="700">VISITOR CONSENT CARD — AIRLINE VOUCHER FINE-PRINT FEDERATION (ZERO PASSENGER PII)</text>
+  <text x="480" y="331" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">Passenger approves origin, action &amp; ≤140-char voucher clause preview before cross-origin postMessage dispatch</text>
+
+  <!-- Federated Peers -->
+  <rect x="40" y="374" width="420" height="86" rx="12" fill="#0f1c2e" stroke="#22c55e" stroke-width="1.5" />
+  <text x="58" y="400" fill="#86efac" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">ContractLens Peer (PR #238 MERGED)</text>
+  <text x="58" y="422" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">• Live audit_clause_text for airline voucher waiver traps</text>
+  <text x="58" y="442" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">• Detects forced arbitration &amp; statutory cash-refund waivers</text>
+
+  <rect x="500" y="374" width="420" height="86" rx="12" fill="#0f1c2e" stroke="#38bdf8" stroke-width="1.5" />
+  <text x="518" y="400" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">AgenticMesh Peer (PR #237 MERGED)</text>
+  <text x="518" y="422" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">• Independent OAW MVP Profile 0.3 spec conformance validator</text>
+  <text x="518" y="442" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">• Completes the triple-merged OAW federated triad</text>
+
+  <line x1="300" y1="175" x2="346" y2="175" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+  <line x1="610" y1="175" x2="656" y2="175" stroke="#22c55e" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <line x1="480" y1="250" x2="480" y2="282" stroke="#22c55e" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <line x1="250" y1="344" x2="250" y2="370" stroke="#22c55e" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <line x1="710" y1="344" x2="710" y2="370" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+</svg>
