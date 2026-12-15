@@ -1,0 +1,18 @@
+{
+  "brand": "FlightRights Air-Travel Compensation Advisor (Read-Only Action Bridge)",
+  "networks": [
+    {
+      "name": "flightrights",
+      "front_man": "flightrights_front"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "../js/site-actions.mjs",
+    "agentTools": [
+      "evaluate_disruption",
+      "generate_claim_letter",
+      "list_jurisdictions"
+    ]
+  }
+}

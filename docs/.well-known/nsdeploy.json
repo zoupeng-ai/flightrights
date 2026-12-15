@@ -1,0 +1,27 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "flightrights",
+      "front_man": "flightrights_front",
+      "aliases": [
+        "flightrights",
+        "flightrights_front"
+      ],
+      "url": "flightrights"
+    }
+  ],
+  "imports": [
+    {
+      "alias": "contractlens_auditor",
+      "url": "https://zoupeng-ai.github.io/contractlens/contractlens"
+    },
+    {
+      "alias": "agentic_mesh_release",
+      "url": "https://zoupeng-ai.github.io/agentic-mesh/release_coordinator"
+    }
+  ],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

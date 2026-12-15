@@ -1,0 +1,94 @@
+{
+  "brand": "FlightRights Air-Travel Compensation Advisor",
+  "networks": [
+    {
+      "name": "flightrights",
+      "front_man": "flightrights_front",
+      "hocon": "./flightrights.network.json",
+      "description": "Evaluates flight delays, cancellations, denied boarding, and baggage claims locally in the browser across EU261, UK261, US DOT, Montreal Convention, and China CAAC, generates EN/ZH demand letters, and coordinates via consent card with ContractLens to audit airline voucher fine print.",
+      "tags": [
+        "agentified-website",
+        "open-agentic-web",
+        "passenger-rights",
+        "eu261",
+        "travel",
+        "privacy-first",
+        "bilingual"
+      ],
+      "sample_queries": [
+        "Evaluate a 4.5-hour technical delay on a 6,200 km Frankfurt to New York flight under EU261.",
+        "Generate a formal English claim email demanding €600 under Regulation (EC) No 261/2004.",
+        "Check US DOT automatic cash refund eligibility for a 4-hour domestic schedule change.",
+        "Audit an airline travel voucher waiver fine-print clause via ContractLens (consent required)."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://zoupeng-ai.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Contacts only declared peer agent sites in allowed_peers after explicit visitor consent on a consent card. Passenger names, PNRs, and BYOK API keys are never transmitted to peers; sly_data is deny-by-default."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "flightrights",
+    "front_man": "flightrights_front",
+    "available": false,
+    "reason": "This is a static offline-first browser bundle; all deterministic passenger-rights evaluation and optional BYOK inference run directly in the visitor's browser."
+  },
+  "theme": {
+    "primary": "#0ea5e9"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "flightrights",
+        "front_man": "flightrights_front",
+        "aliases": [
+          "flightrights",
+          "flightrights_front"
+        ],
+        "url": "flightrights"
+      }
+    ],
+    "imports": [
+      {
+        "alias": "contractlens_auditor",
+        "url": "https://zoupeng-ai.github.io/contractlens/contractlens"
+      },
+      {
+        "alias": "agentic_mesh_release",
+        "url": "https://zoupeng-ai.github.io/agentic-mesh/release_coordinator"
+      }
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./js/site-actions.mjs",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "evaluate_disruption",
+      "generate_claim_letter",
+      "list_jurisdictions"
+    ]
+  }
+}

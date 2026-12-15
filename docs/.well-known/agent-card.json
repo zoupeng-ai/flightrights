@@ -1,0 +1,35 @@
+{
+  "name": "FlightRights Air-Travel Compensation Advisor",
+  "description": "Open Agentic Web MVP 0.3 compliant bilingual (EN/ZH) holiday and everyday air-travel compensation evaluator (EU261, UK261, US DOT, Montreal Convention, CAAC) with deterministic local runtime, read-only Action Bridge, optional BYOK LLM configurator, and Consent-Card federation to ContractLens.",
+  "url": "https://zoupeng-ai.github.io/flightrights/",
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": true
+  },
+  "defaultInputModes": [
+    "text"
+  ],
+  "defaultOutputModes": [
+    "text",
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "evaluate_disruption",
+      "name": "Multi-Jurisdiction Flight Disruption Evaluator",
+      "description": "Deterministically computes statutory cash compensation, automatic cash refund eligibility, right-to-care triggers, and filing deadlines under EU261, UK261, US DOT, Montreal Convention (1,519 SDR), and China CAAC."
+    },
+    {
+      "id": "generate_claim_letter",
+      "name": "Bilingual Airline Demand Letter Generator",
+      "description": "Generates copy-ready formal English and Chinese airline claim and cash-refund emails citing exact statutory articles and deadlines."
+    },
+    {
+      "id": "peer_voucher_audit",
+      "name": "Consent-Gated Voucher Fine-Print Audit via ContractLens",
+      "description": "Coordinates with ContractLens (https://zoupeng-ai.github.io/contractlens/) via an explicit Visitor Consent Card and cross-origin Read-Only Action Bridge to flag arbitration waivers and unilateral modification traps in airline vouchers."
+    }
+  ]
+}

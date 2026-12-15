@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "networks": {
+    "flightrights": {
+      "contractlens_auditor": "https://zoupeng-ai.github.io/contractlens/contractlens",
+      "agentic_mesh_release": "https://zoupeng-ai.github.io/agentic-mesh/release_coordinator"
+    }
+  }
+}

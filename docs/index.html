@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlightRights — EU261, UK261, US DOT, Montreal &amp; CAAC Compensation Advisor (Open Agentic Web 0.3)</title>
+  <meta name="description" content="100% browser-local air-travel passenger rights evaluator and demand letter generator with Open Agentic Web MVP Profile 0.3 compliance and Consent-Card federation to ContractLens." />
+  <link rel="agent-manifest" href="./.well-known/agent-manifest.json" />
+  <style>
+    :root {
+      --bg: #0a1020;
+      --surface: #111932;
+      --surface-2: #182346;
+      --border: #273768;
+      --text: #eef3ff;
+      --muted: #98a9d6;
+      --accent: #0ea5e9;
+      --accent-2: #6366f1;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --chip: #1e2d57;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f3f6fc;
+      --surface: #ffffff;
+      --surface-2: #edf2fa;
+      --border: #d3ddef;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --good: #15803d;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --chip: #e2e9f8;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.55; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px 18px 48px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 1.55rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: rgba(14, 165, 233, 0.15); color: var(--accent); border: 1px solid rgba(14, 165, 233, 0.4);
+    }
+    .badge-good { background: rgba(34, 197, 94, 0.14); color: var(--good); border-color: rgba(34, 197, 94, 0.4); }
+    .badge-warn { background: rgba(245, 158, 11, 0.15); color: var(--warn); border-color: rgba(245, 158, 11, 0.45); }
+    .subtitle { margin: 4px 0 0; font-size: 0.9rem; color: var(--muted); }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button, select, input, textarea {
+      font-family: inherit; color: var(--text); background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.9rem;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #051324; border-color: transparent; }
+    html[data-theme="light"] button.primary { color: #ffffff; }
+    button.good { background: var(--good); color: #052010; border-color: transparent; }
+    button.danger { border-color: rgba(239, 68, 68, 0.5); color: var(--danger); }
+
+    .tabs { display: flex; gap: 8px; margin: 18px 0; flex-wrap: wrap; }
+    .tab-btn { padding: 10px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .tab-btn.active { background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.18)); border-color: var(--accent); color: var(--text); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .card h2, .card h3 { margin: 0 0 12px; font-size: 1.06rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+    .field label { font-size: 0.81rem; color: var(--muted); font-weight: 600; }
+    .field input, .field select, .field textarea { width: 100%; }
+    textarea { min-height: 165px; resize: vertical; font-family: var(--mono); font-size: 0.83rem; }
+
+    .preset-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .preset-btn { font-size: 0.79rem; padding: 6px 10px; background: var(--chip); }
+
+    .metric-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .metric-card.good { border-color: var(--good); }
+    .metric-card.warn { border-color: var(--warn); }
+    .metric-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .metric-value { font-size: 1.45rem; font-weight: 800; margin: 5px 0 3px; font-family: var(--mono); }
+    .metric-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .consent-card {
+      border: 2px solid var(--warn); background: rgba(245, 158, 11, 0.09);
+      border-radius: 12px; padding: 16px; margin-top: 12px; display: none;
+    }
+    .consent-card.visible { display: block; }
+    .preview-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; font-family: var(--mono); font-size: 0.8rem; margin: 8px 0 12px; word-break: break-word;
+    }
+
+    .chat-log {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; min-height: 170px; max-height: 360px; overflow-y: auto; margin-bottom: 10px;
+      font-size: 0.86rem;
+    }
+    .msg { padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; white-space: pre-wrap; }
+    .msg.user { background: rgba(14, 165, 233, 0.16); border: 1px solid rgba(14, 165, 233, 0.35); }
+    .msg.agent { background: var(--surface); border: 1px solid var(--border); }
+
+    .list-clean { margin: 0; padding-left: 18px; font-size: 0.88rem; }
+    .list-clean li { margin-bottom: 5px; }
+    .disclaimer { font-size: 0.79rem; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 10px; margin-top: 12px; }
+
+    footer {
+      margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+      font-size: 0.82rem; color: var(--muted);
+    }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--accent); color: #041224;
+      padding: 9px 15px; border-radius: 8px; font-weight: 700; font-size: 0.84rem;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>
+          FlightRights
+          <span class="badge" data-i18n="privacyBadge">100% Browser-Local · Zero Upload</span>
+          <span class="badge badge-good">Open Agentic Web 0.3</span>
+        </h1>
+        <p class="subtitle" data-i18n="subtitle">
+          EU261 · UK261 · US DOT (3h/6h Auto Cash Refund) · Montreal Convention (1,519 SDR) · China CAAC
+        </p>
+      </div>
+      <div class="controls">
+        <button id="langBtn" type="button">中文 / EN</button>
+        <button id="themeBtn" type="button">Theme</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="claim" data-i18n="tabClaim">1. Statutory Claim &amp; Demand Letter</button>
+      <button class="tab-btn" data-tab="voucher" data-i18n="tabVoucher">2. Voucher Fine-Print Audit (ContractLens Peer)</button>
+      <button class="tab-btn" data-tab="agent" data-i18n="tabAgent">3. Agentic Web Runtime &amp; BYOK</button>
+    </nav>
+
+    <!-- TAB 1: CLAIM EVALUATOR & LETTER -->
+    <section id="panel-claim" class="panel active">
+      <div class="card">
+        <div class="preset-row" id="presetBar"></div>
+        <div class="grid-4">
+          <div class="field">
+            <label for="fJurisdiction" data-i18n="lblJurisdiction">Jurisdiction / Regime</label>
+            <select id="fJurisdiction">
+              <option value="EU261">EU EC 261/2004 (€250–€600)</option>
+              <option value="UK261">UK261 (£220–£520)</option>
+              <option value="US_DOT">US DOT (14 CFR 260 / 250)</option>
+              <option value="MONTREAL">Montreal Convention (Baggage 1,519 SDR)</option>
+              <option value="CAAC">China CAAC (中国民航局规定)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fType" data-i18n="lblType">Disruption Type</label>
+            <select id="fType">
+              <option value="delay">Flight Delay / 航班延误</option>
+              <option value="cancellation">Flight Cancellation / 航班取消</option>
+              <option value="denied_boarding">Involuntary Denied Boarding / 超售拒载</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fCause" data-i18n="lblCause">Reported Cause</label>
+            <select id="fCause">
+              <option value="technical">Technical / Mechanical (航司机械故障)</option>
+              <option value="crew">Crew Shortage / Scheduling (机组调度)</option>
+              <option value="operational">Airline Operational (航司运力调配)</option>
+              <option value="overbooking">Overbooking (超售)</option>
+              <option value="weather">Severe Weather (恶劣天气 — Extraordinary)</option>
+              <option value="atc">Air Traffic Control (空管流控 — Extraordinary)</option>
+              <option value="security">Security / Political (安全/突发事件)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fDelay" data-i18n="lblDelay">Arrival Delay / Schedule Shift (Hours)</label>
+            <input id="fDelay" type="number" min="0" step="0.5" value="4.5" />
+          </div>
+          <div class="field">
+            <label for="fDistance" data-i18n="lblDistance">Distance (km, EU261/UK261)</label>
+            <input id="fDistance" type="number" min="0" step="100" value="6200" />
+          </div>
+          <div class="field">
+            <label for="fNotice" data-i18n="lblNotice">Cancellation Notice (Days)</label>
+            <input id="fNotice" type="number" min="0" step="1" value="0" />
+          </div>
+          <div class="field">
+            <label for="fFare" data-i18n="lblFare">One-Way Fare USD (US DOT IDB)</label>
+            <input id="fFare" type="number" min="0" step="10" value="420" />
+          </div>
+          <div class="field">
+            <label for="fBaggage" data-i18n="lblBaggage">Baggage Issue (Montreal)</label>
+            <select id="fBaggage">
+              <option value="delayed">Delayed (21-day notice)</option>
+              <option value="damaged">Damaged (7-day notice)</option>
+              <option value="lost">Lost (&gt;21 days)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fReceiptDate" data-i18n="lblReceiptDate">Flight / Baggage Receipt Date</label>
+            <input id="fReceiptDate" type="date" value="2026-12-23" />
+          </div>
+          <div class="field">
+            <label for="fFlags" data-i18n="lblFlags">Extra Conditions</label>
+            <select id="fFlags">
+              <option value="none">Standard / Default</option>
+              <option value="rerouted">Rerouted (Check EU/UK 50% Rule)</option>
+              <option value="international">International Itinerary (US DOT 6h)</option>
+              <option value="stopover">Stopover / Diversion (CAAC Free Care)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4" id="evalCards"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 data-i18n="reasoningTitle">Statutory Assessment, Citations &amp; Deadlines</h3>
+          <ul id="evalReasons" class="list-clean"></ul>
+          <h3 style="margin-top:14px;" data-i18n="citationsTitle">Exact Regulation Citations</h3>
+          <ul id="evalCitations" class="list-clean"></ul>
+          <h3 style="margin-top:14px;" data-i18n="deadlinesTitle">Key Statutory Deadlines</h3>
+          <ul id="evalDeadlines" class="list-clean"></ul>
+          <p class="disclaimer" id="evalDisclaimer"></p>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <h3 style="margin:0;" data-i18n="letterTitle">1-Click Formal Airline Demand Letter</h3>
+            <div style="display:flex;gap:8px;">
+              <button id="copyLetterBtn" class="primary" type="button" data-i18n="copyLetter">Copy Email</button>
+              <button id="downloadLetterBtn" type="button" data-i18n="downloadLetter">Download .txt</button>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="lPassenger" data-i18n="lblPassenger">Passenger Name</label>
+              <input id="lPassenger" value="Alex Chen" />
+            </div>
+            <div class="field">
+              <label for="lAirline" data-i18n="lblAirline">Airline</label>
+              <input id="lAirline" value="Lufthansa" />
+            </div>
+            <div class="field">
+              <label for="lFlight" data-i18n="lblFlight">Flight #</label>
+              <input id="lFlight" value="LH400" />
+            </div>
+            <div class="field">
+              <label for="lRoute" data-i18n="lblRoute">Route</label>
+              <input id="lRoute" value="FRA -> JFK" />
+            </div>
+            <div class="field">
+              <label for="lRef" data-i18n="lblRef">Booking Ref (PNR)</label>
+              <input id="lRef" value="X7K9M2" />
+            </div>
+          </div>
+          <textarea id="letterOutput" readonly style="min-height:240px;"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CROSS-ORIGIN CONSENT CARD FEDERATION TO CONTRACTLENS -->
+    <section id="panel-voucher" class="panel">
+      <div class="card">
+        <h2 data-i18n="voucherTitle">Check Airline Voucher / Conditions of Carriage Fine Print via ContractLens</h2>
+        <p class="subtitle" style="margin-bottom:12px;" data-i18n="voucherDesc">
+          Before accepting a travel voucher instead of statutory cash compensation, audit the voucher fine print using our sibling Open Agentic Web site ContractLens via a transparent Visitor Consent Card. Zero passenger PII or PNR is sent.
+        </p>
+        <div class="field">
+          <label for="voucherText" data-i18n="lblVoucherText">Paste Airline Voucher / Waiver Clause Text</label>
+          <textarea id="voucherText"></textarea>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="openConsentBtn" class="primary" type="button" data-i18n="btnCheckVoucher">Check Airline Voucher Fine Print via ContractLens</button>
+          <button id="loadVoucherSampleBtn" type="button" data-i18n="btnLoadVoucherSample">Load Sample Airline Waiver Trap</button>
+        </div>
+
+        <div id="consentCard" class="consent-card" role="dialog" aria-label="Visitor Consent Card">
+          <strong data-i18n="consentHeading">Visitor Consent Card — Cross-Origin Open Agentic Web Peer Call</strong>
+          <div style="font-size:0.86rem;margin-top:6px;">
+            <div><strong>Target Peer:</strong> ContractLens (<code>https://zoupeng-ai.github.io/contractlens/bridge/action-bridge.html</code>)</div>
+            <div><strong>Read-Only Action:</strong> <code>audit_clause_text</code> · <strong>sly_data:</strong> <code>[]</code> (deny-by-default; no PNR, passenger name, or API keys)</div>
+            <div style="margin-top:6px;"><strong>Request Preview (first 140 chars):</strong></div>
+            <div id="consentPreview" class="preview-box"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="approvePeerBtn" class="good" type="button" data-i18n="btnApprovePeer">Approve &amp; Audit via ContractLens</button>
+            <button id="denyPeerBtn" class="danger" type="button" data-i18n="btnDenyPeer">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="peerResultCard" class="card" style="display:none;">
+        <h3 data-i18n="peerResultTitle">ContractLens Peer Audit Response</h3>
+        <div id="peerResultBody"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AGENTIC WEB RUNTIME & OPTIONAL BYOK -->
+    <section id="panel-agent" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-i18n="agentChatTitle">Zero-Key Deterministic Browser Agent Runtime</h2>
+          <div id="chatLog" class="chat-log"></div>
+          <div style="display:flex;gap:8px;">
+            <input id="chatInput" style="flex:1;" placeholder="Ask e.g.: Evaluate EU261 6200km 4.5h technical delay, or list jurisdictions..." />
+            <button id="chatSendBtn" class="primary" type="button" data-i18n="sendBtn">Run</button>
+          </div>
+          <div class="preset-row" style="margin-top:10px;margin-bottom:0;">
+            <button class="preset-btn" data-chat-q="Evaluate my current flight disruption and summarize rights">Evaluate Current Flight</button>
+            <button class="preset-btn" data-chat-q="Generate formal claim demand letter">Generate Claim Letter</button>
+            <button class="preset-btn" data-chat-q="List supported passenger-rights jurisdictions">List Jurisdictions</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="byokTitle">Optional BYOK LLM Configurator (Host Pays $0)</h2>
+          <p class="subtitle" style="margin-bottom:10px;" data-i18n="byokDesc">
+            FlightRights works 100% deterministically without any API key. Optionally configure your own key (kept strictly in browser memory/sessionStorage; never sent to FlightRights servers) for natural-language Q&amp;A.
+          </p>
+          <div class="field">
+            <label for="byokProvider">Provider</label>
+            <select id="byokProvider">
+              <option value="deterministic">Deterministic Browser Runtime (Zero-Key · $0)</option>
+              <option value="openai">OpenAI Compatible (BYOK)</option>
+              <option value="openrouter">OpenRouter (BYOK)</option>
+              <option value="ollama">Local Ollama (http://localhost:11434)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="byokModel">Model</label>
+            <input id="byokModel" value="gpt-4o-mini" />
+          </div>
+          <div class="field">
+            <label for="byokKey">API Key (sessionStorage only, cleared on tab close)</label>
+            <input id="byokKey" type="password" placeholder="sk-... (optional)" autocomplete="off" />
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="saveByokBtn" type="button">Save to sessionStorage</button>
+            <button id="clearByokBtn" class="danger" type="button">Clear Key</button>
+          </div>
+
+          <h3 style="margin-top:16px;">Open Agentic Web MVP Profile 0.3 Artifacts</h3>
+          <ul class="list-clean" style="font-family:var(--mono);font-size:0.8rem;">
+            <li><a href="./.well-known/agent-manifest.json" target="_blank" rel="noopener">./.well-known/agent-manifest.json</a></li>
+            <li><a href="./flightrights.network.json" target="_blank" rel="noopener">./flightrights.network.json</a></li>
+            <li><a href="./.well-known/agent-card.json" target="_blank" rel="noopener">./.well-known/agent-card.json</a></li>
+            <li><a href="./.well-known/nsdeploy.json" target="_blank" rel="noopener">./.well-known/nsdeploy.json</a></li>
+            <li><a href="./links.json" target="_blank" rel="noopener">./links.json</a></li>
+            <li><a href="./bridge/agent-manifest.json" target="_blank" rel="noopener">./bridge/agent-manifest.json</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        <strong>Open Agentic Web Peers:</strong>
+        <a href="https://zoupeng-ai.github.io/contractlens/" target="_blank" rel="noopener">ContractLens</a> ·
+        <a href="https://zoupeng-ai.github.io/agentic-mesh/" target="_blank" rel="noopener">AgenticMesh</a> ·
+        <a href="https://zoupeng-ai.github.io/" target="_blank" rel="noopener">zoupeng-ai.github.io</a> ·
+        <a href="https://github.com/zoupeng-ai/flightrights" target="_blank" rel="noopener">GitHub (MIT)</a>
+      </div>
+      <div>Zero external CDNs · Zero server uploads · Deterministic local rules</div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <iframe id="contractlensBridgeFrame" src="https://zoupeng-ai.github.io/contractlens/bridge/action-bridge.html" title="ContractLens Read-Only Action Bridge" style="display:none;width:0;height:0;border:0;" sandbox="allow-scripts allow-same-origin"></iframe>
+
+  <script type="module">
+    import { invokeSiteAction } from './js/site-actions.mjs';
+    import { DISRUPTION_PRESETS, SAMPLE_AIRLINE_VOUCHER_FINE_PRINT } from './js/presets.mjs';
+    import { DISCLAIMER_EN, DISCLAIMER_ZH } from './js/rules.mjs';
+
+    const CONTRACTLENS_ORIGIN = 'https://zoupeng-ai.github.io';
+    let lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    let lastEval = null;
+    let lastLetter = null;
+
+    const $ = (id) => document.getElementById(id);
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    const I18N = {
+      en: {
+        privacyBadge: '100% Browser-Local · Zero Upload',
+        subtitle: 'EU261 · UK261 · US DOT (3h/6h Auto Cash Refund) · Montreal Convention (1,519 SDR) · China CAAC',
+        tabClaim: '1. Statutory Claim & Demand Letter',
+        tabVoucher: '2. Voucher Fine-Print Audit (ContractLens Peer)',
+        tabAgent: '3. Agentic Web Runtime & BYOK',
+        lblJurisdiction: 'Jurisdiction / Regime',
+        lblType: 'Disruption Type',
+        lblCause: 'Reported Cause',
+        lblDelay: 'Arrival Delay / Shift (Hours)',
+        lblDistance: 'Distance (km, EU/UK)',
+        lblNotice: 'Cancellation Notice (Days)',
+        lblFare: 'One-Way Fare USD (US IDB)',
+        lblBaggage: 'Baggage Issue (Montreal)',
+        lblReceiptDate: 'Flight / Baggage Date',
+        lblFlags: 'Extra Conditions',
+        reasoningTitle: 'Statutory Assessment',
+        citationsTitle: 'Exact Regulation Citations',
+        deadlinesTitle: 'Key Statutory Deadlines',
+        letterTitle: '1-Click Formal Airline Demand Letter',
+        copyLetter: 'Copy Email',
+        downloadLetter: 'Download .txt',
+        voucherTitle: 'Check Airline Voucher / Conditions of Carriage Fine Print via ContractLens',
+        voucherDesc: 'Before accepting a travel voucher instead of statutory cash compensation, audit the voucher fine print using our sibling Open Agentic Web site ContractLens via a transparent Visitor Consent Card. Zero passenger PII or PNR is sent.',
+        lblVoucherText: 'Paste Airline Voucher / Waiver Clause Text',
+        btnCheckVoucher: 'Check Airline Voucher Fine Print via ContractLens',
+        btnLoadVoucherSample: 'Load Sample Airline Waiver Trap',
+        consentHeading: 'Visitor Consent Card — Cross-Origin Open Agentic Web Peer Call',
+        btnApprovePeer: 'Approve & Audit via ContractLens',
+        btnDenyPeer: 'Cancel',
+        peerResultTitle: 'ContractLens Peer Audit Response',
+        agentChatTitle: 'Zero-Key Deterministic Browser Agent Runtime',
+        sendBtn: 'Run',
+        byokTitle: 'Optional BYOK LLM Configurator (Host Pays $0)',
+        byokDesc: 'FlightRights works 100% deterministically without any API key. Optionally configure your own key (kept strictly in browser memory/sessionStorage; never sent to FlightRights servers).',
+      },
+      zh: {
+        privacyBadge: '100% 浏览器本地 · 零上传',
+        subtitle: '欧盟 EU261 · 英国 UK261 · 美国 DOT 自动现金退款 · 蒙特利尔公约 1,519 SDR · 中国民航 CAAC',
+        tabClaim: '1. 法定赔付核算与索赔函生成',
+        tabVoucher: '2. 航司代金券霸王条款跨站审查（ContractLens）',
+        tabAgent: '3. 开放智能体网络运行时与 BYOK',
+        lblJurisdiction: '适用司法辖区 / 法规',
+        lblType: '受阻类型',
+        lblCause: '航司公布原因',
+        lblDelay: '到达延误 / 改签变动（小时）',
+        lblDistance: '航程距离（公里，欧/英）',
+        lblNotice: '取消提前通知天数',
+        lblFare: '单程票价 USD（美超售）',
+        lblBaggage: '托运行李问题（蒙特利尔）',
+        lblReceiptDate: '航班 / 行李签收日期',
+        lblFlags: '附加情景',
+        reasoningTitle: '法定权益核定说明',
+        citationsTitle: '精确法规条款引用',
+        deadlinesTitle: '关键法定时效与死线',
+        letterTitle: '一键生成正式航司索赔 / 现金退款函',
+        copyLetter: '复制邮件正文',
+        downloadLetter: '下载 .txt',
+        voucherTitle: '通过 ContractLens 跨站排查航司代金券 / 承运条款陷阱',
+        voucherDesc: '在签署航司代金券替代法定现金赔付前，可通过显式隐私授权卡（Visitor Consent Card）调用开放智能体网络姐妹站点 ContractLens 的只读 Action Bridge 审查免责/强制仲裁陷阱，全程不传输乘客姓名或 PNR。',
+        lblVoucherText: '粘贴航司代金券或免责细则文本',
+        btnCheckVoucher: '通过 ContractLens 审查代金券条款',
+        btnLoadVoucherSample: '载入典型航司代金券霸王条款示例',
+        consentHeading: '访客隐私授权卡（Visitor Consent Card）— 跨站只读智能体调用',
+        btnApprovePeer: '授权并调用 ContractLens 审查',
+        btnDenyPeer: '取消',
+        peerResultTitle: 'ContractLens 跨站返回审查结果',
+        agentChatTitle: '零 Key 确定性浏览器智能体运行时',
+        sendBtn: '执行',
+        byokTitle: '可选 BYOK 大模型配置（站点零托管费）',
+        byokDesc: 'FlightRights 无需任何 API Key 即可 100% 离线确定性核算；如需自定义大模型对话，密钥仅保存在当前标签页 sessionStorage 中。',
+      },
+    };
+
+    function getCurrentInput() {
+      const flag = $('fFlags').value;
+      const delay = Math.max(0, Number($('fDelay').value) || 0);
+      return {
+        jurisdiction: $('fJurisdiction').value,
+        disruptionType: $('fType').value,
+        cause: $('fCause').value,
+        arrivalDelayHours: delay,
+        departureDelayHours: delay,
+        scheduleChangeHours: delay,
+        distanceKm: Math.max(0, Number($('fDistance').value) || 0),
+        noticeDays: Math.max(0, Number($('fNotice').value) || 0),
+        oneWayFareUsd: Math.max(0, Number($('fFare').value) || 0),
+        baggageIssue: $('fBaggage').value,
+        baggageReceiptDate: $('fReceiptDate').value,
+        flightDate: $('fReceiptDate').value,
+        wasRerouted: flag === 'rerouted',
+        isInternational: flag === 'international',
+        isStopoverOrDiversion: flag === 'stopover',
+        passengerDeclinedRebooking: true,
+        passengerName: $('lPassenger').value,
+        airlineName: $('lAirline').value,
+        flightNumber: $('lFlight').value,
+        route: $('lRoute').value,
+        bookingRef: $('lRef').value,
+        lang,
+      };
+    }
+
+    function renderPresets() {
+      const bar = $('presetBar');
+      bar.textContent = '';
+      for (const preset of Object.values(DISRUPTION_PRESETS)) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-btn';
+        btn.textContent = lang === 'zh' ? preset.labelZh : preset.labelEn;
+        btn.addEventListener('click', () => {
+          $('fJurisdiction').value = preset.jurisdiction;
+          if (preset.disruptionType) $('fType').value = preset.disruptionType;
+          if (preset.cause) $('fCause').value = preset.cause;
+          $('fDelay').value = preset.arrivalDelayHours ?? 0;
+          $('fDistance').value = preset.distanceKm ?? 1500;
+          $('fNotice').value = preset.noticeDays ?? 0;
+          $('fFare').value = preset.oneWayFareUsd ?? 0;
+          if (preset.baggageIssue) $('fBaggage').value = preset.baggageIssue;
+          if (preset.baggageReceiptDate || preset.flightDate) {
+            $('fReceiptDate').value = preset.baggageReceiptDate || preset.flightDate;
+          }
+          $('fFlags').value = preset.wasRerouted
+            ? 'rerouted'
+            : preset.isInternational
+              ? 'international'
+              : preset.isStopoverOrDiversion
+                ? 'stopover'
+                : 'none';
+          $('lAirline').value = preset.airlineName;
+          $('lFlight').value = preset.flightNumber;
+          $('lRoute').value = preset.route;
+          $('lRef').value = preset.bookingRef;
+          renderEvaluation();
+        });
+        bar.appendChild(btn);
+      }
+    }
+
+    function renderEvaluation() {
+      const input = getCurrentInput();
+      const ev = invokeSiteAction('evaluate_disruption', input);
+      const letter = invokeSiteAction('generate_claim_letter', { ...input, evaluation: ev, lang });
+      lastEval = ev;
+      lastLetter = letter;
+
+      const cards = $('evalCards');
+      cards.textContent = '';
+      const metrics = [
+        {
+          label: lang === 'zh' ? '法定赔付 / 上限金额' : 'Statutory Cash / Cap',
+          value: ev.eligibleForCashCompensation ? `${ev.symbol}${ev.compensationAmount}` : (lang === 'zh' ? '不适用现金赔偿' : 'Not Eligible'),
+          sub: ev.tierLabel,
+          cls: ev.eligibleForCashCompensation ? 'good' : 'warn',
+        },
+        {
+          label: lang === 'zh' ? '原路全额现金退款权' : 'Automatic Cash Refund',
+          value: ev.automaticCashRefundEligible ? (lang === 'zh' ? '符合条件' : 'ELIGIBLE') : (lang === 'zh' ? '不适用' : 'N/A'),
+          sub: lang === 'zh' ? '无需接受代金券' : 'Decline travel vouchers',
+          cls: ev.automaticCashRefundEligible ? 'good' : '',
+        },
+        {
+          label: lang === 'zh' ? '餐食/住宿照顾权' : 'Right to Care (Meals/Hotel)',
+          value: ev.rightToCareEligible ? (lang === 'zh' ? '航司须免费提供' : 'REQUIRED') : (lang === 'zh' ? '视航司承诺' : 'Check Policy'),
+          sub: ev.extraordinaryCircumstancesApplied ? (lang === 'zh' ? '特殊情况仍保留照顾权' : 'Applies even in weather') : ev.regulation,
+          cls: ev.rightToCareEligible ? 'good' : '',
+        },
+        {
+          label: lang === 'zh' ? '适用法规体系' : 'Governing Regime',
+          value: ev.jurisdiction,
+          sub: ev.reducedBy50Pct ? (lang === 'zh' ? '已按改签50%折算' : '50% rerouting reduction applied') : ev.regulation,
+          cls: '',
+        },
+      ];
+      for (const m of metrics) {
+        const d = document.createElement('div');
+        d.className = `metric-card ${m.cls}`;
+        const l = document.createElement('div');
+        l.className = 'metric-label';
+        l.textContent = m.label;
+        const v = document.createElement('div');
+        v.className = 'metric-value';
+        v.textContent = m.value;
+        const s = document.createElement('div');
+        s.className = 'metric-sub';
+        s.textContent = m.sub;
+        d.append(l, v, s);
+        cards.appendChild(d);
+      }
+
+      const fillList = (id, items) => {
+        const ul = $(id);
+        ul.textContent = '';
+        for (const item of items) {
+          const li = document.createElement('li');
+          li.textContent = item;
+          ul.appendChild(li);
+        }
+      };
+      fillList('evalReasons', ev.reasons);
+      fillList('evalCitations', ev.citations);
+      fillList('evalDeadlines', ev.deadlines);
+      $('evalDisclaimer').textContent = lang === 'zh' ? DISCLAIMER_ZH : DISCLAIMER_EN;
+      $('letterOutput').value = `Subject: ${letter.subject}\n\n${letter.body}`;
+    }
+
+    // --- CROSS-ORIGIN CONSENT CARD CALL TO CONTRACTLENS ---
+    function callContractLensPeer(clauseText) {
+      return new Promise((resolve, reject) => {
+        const frame = $('contractlensBridgeFrame');
+        if (!frame || !frame.contentWindow) {
+          reject(new Error('ContractLens Action Bridge iframe is unavailable.'));
+          return;
+        }
+        const requestId = `fr-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+        const timer = setTimeout(() => {
+          window.removeEventListener('message', onMsg);
+          reject(new Error('Peer Action Bridge timed out (offline or cross-origin blocked).'));
+        }, 6000);
+
+        function onMsg(event) {
+          if (event.origin !== CONTRACTLENS_ORIGIN) return;
+          const data = event.data;
+          if (!data || data.type !== 'nsdeploy-action-result' || data.requestId !== requestId) return;
+          clearTimeout(timer);
+          window.removeEventListener('message', onMsg);
+          if (!data.ok) {
+            reject(new Error(data.error || 'Peer returned an error.'));
+          } else {
+            resolve(data.result);
+          }
+        }
+
+        window.addEventListener('message', onMsg);
+        frame.contentWindow.postMessage(
+          {
+            type: 'nsdeploy-action-call',
+            requestId,
+            action: 'audit_clause_text',
+            params: { text: clauseText, lang: lang === 'zh' ? 'zh' : 'en' },
+          },
+          CONTRACTLENS_ORIGIN,
+        );
+      });
+    }
+
+    function renderPeerResult(result, errorMsg = '') {
+      const card = $('peerResultCard');
+      const body = $('peerResultBody');
+      card.style.display = 'block';
+      body.textContent = '';
+      if (errorMsg) {
+        const p = document.createElement('p');
+        p.textContent = `${lang === 'zh' ? '跨站调用提示：' : 'Peer call notice: '}${errorMsg} — `;
+        const link = document.createElement('a');
+        link.href = 'https://zoupeng-ai.github.io/contractlens/';
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = 'Open ContractLens directly →';
+        p.appendChild(link);
+        body.appendChild(p);
+        return;
+      }
+      const summary = document.createElement('p');
+      const score = result?.score ?? result?.riskScore ?? 'N/A';
+      const findings = Array.isArray(result?.findings) ? result.findings : [];
+      summary.textContent =
+        lang === 'zh'
+          ? `ContractLens 风险评分：${score}/100，共检出 ${findings.length} 项高风险/中风险条款陷阱：`
+          : `ContractLens Risk Score: ${score}/100 — Detected ${findings.length} clause traps:`;
+      body.appendChild(summary);
+      const ul = document.createElement('ul');
+      ul.className = 'list-clean';
+      for (const f of findings.slice(0, 10)) {
+        const li = document.createElement('li');
+        li.textContent = `[${String(f.severity || 'INFO').toUpperCase()}] ${f.title || f.ruleId} (line ${f.line ?? '?'}): ${f.excerpt || ''}`;
+        ul.appendChild(li);
+      }
+      body.appendChild(ul);
+    }
+
+    // --- DETERMINISTIC AGENT CHAT ---
+    function appendChat(role, text) {
+      const log = $('chatLog');
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function runDeterministicAgent(query) {
+      const q = String(query || '').trim();
+      if (!q) return;
+      appendChat('user', q);
+      const low = q.toLowerCase();
+      if (low.includes('jurisdiction') || low.includes('list') || q.includes('法规')) {
+        const res = invokeSiteAction('list_jurisdictions', {});
+        appendChat(
+          'agent',
+          `[flightrights_front -> website_list_jurisdictions]\nSupported regimes (${res.count}):\n` +
+            res.jurisdictions.map((j) => `- ${j.id} (${j.currency}): ${j.nameEn}`).join('\n'),
+        );
+        return;
+      }
+      if (low.includes('letter') || low.includes('email') || q.includes('索赔函') || q.includes('邮件')) {
+        const letter = invokeSiteAction('generate_claim_letter', getCurrentInput());
+        appendChat('agent', `[flightrights_front -> claim_letter_specialist]\nSubject: ${letter.subject}\n\n${letter.body}`);
+        return;
+      }
+      const ev = invokeSiteAction('evaluate_disruption', getCurrentInput());
+      appendChat(
+        'agent',
+        `[flightrights_front -> website_evaluate_disruption]\nRegime: ${ev.regulation}\nCash Compensation: ${ev.eligibleForCashCompensation ? `${ev.symbol}${ev.compensationAmount}` : 'Not eligible'}\nAuto Cash Refund: ${ev.automaticCashRefundEligible ? 'ELIGIBLE' : 'No'}\nRight to Care: ${ev.rightToCareEligible ? 'REQUIRED' : 'No'}\n\nReasons:\n${ev.reasons.map((r) => `- ${r}`).join('\n')}\n\nCitations:\n${ev.citations.map((c) => `- ${c}`).join('\n')}`,
+      );
+    }
+
+    function applyI18n() {
+      const dict = I18N[lang];
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      }
+      renderPresets();
+      renderEvaluation();
+    }
+
+    // --- EVENT WIRING ---
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        $(`panel-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    $('langBtn').addEventListener('click', () => {
+      lang = lang === 'zh' ? 'en' : 'zh';
+      applyI18n();
+    });
+    $('themeBtn').addEventListener('click', () => {
+      document.documentElement.setAttribute(
+        'data-theme',
+        document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark',
+      );
+    });
+
+    ['fJurisdiction', 'fType', 'fCause', 'fDelay', 'fDistance', 'fNotice', 'fFare', 'fBaggage', 'fReceiptDate', 'fFlags', 'lPassenger', 'lAirline', 'lFlight', 'lRoute', 'lRef'].forEach((id) => {
+      $(id).addEventListener('input', renderEvaluation);
+      $(id).addEventListener('change', renderEvaluation);
+    });
+
+    $('copyLetterBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText($('letterOutput').value);
+      toast(lang === 'zh' ? '索赔函已复制！' : 'Demand letter copied!');
+    });
+    $('downloadLetterBtn').addEventListener('click', () => {
+      const blob = new Blob([$('letterOutput').value], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `flightrights-claim-${($('lFlight').value || 'flight').replace(/[^a-z0-9-_]/gi, '')}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    $('loadVoucherSampleBtn').addEventListener('click', () => {
+      $('voucherText').value = SAMPLE_AIRLINE_VOUCHER_FINE_PRINT;
+    });
+    $('openConsentBtn').addEventListener('click', () => {
+      const txt = $('voucherText').value.trim();
+      if (!txt) {
+        toast(lang === 'zh' ? '请先粘贴航司条款文本' : 'Paste voucher text first');
+        return;
+      }
+      $('consentPreview').textContent = txt.slice(0, 140) + (txt.length > 140 ? '…' : '');
+      $('consentCard').classList.add('visible');
+    });
+    $('denyPeerBtn').addEventListener('click', () => {
+      $('consentCard').classList.remove('visible');
+    });
+    $('approvePeerBtn').addEventListener('click', async () => {
+      $('consentCard').classList.remove('visible');
+      try {
+        const res = await callContractLensPeer($('voucherText').value.trim());
+        renderPeerResult(res);
+      } catch (err) {
+        renderPeerResult(null, err.message);
+      }
+    });
+
+    $('chatSendBtn').addEventListener('click', () => {
+      runDeterministicAgent($('chatInput').value);
+      $('chatInput').value = '';
+    });
+    $('chatInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        runDeterministicAgent($('chatInput').value);
+        $('chatInput').value = '';
+      }
+    });
+    document.querySelectorAll('[data-chat-q]').forEach((btn) => {
+      btn.addEventListener('click', () => runDeterministicAgent(btn.dataset.chatQ));
+    });
+
+    $('saveByokBtn').addEventListener('click', () => {
+      sessionStorage.setItem('flightrights_byok_provider', $('byokProvider').value);
+      sessionStorage.setItem('flightrights_byok_model', $('byokModel').value);
+      if ($('byokKey').value) sessionStorage.setItem('flightrights_byok_key', $('byokKey').value);
+      toast('Saved strictly to browser sessionStorage.');
+    });
+    $('clearByokBtn').addEventListener('click', () => {
+      sessionStorage.removeItem('flightrights_byok_provider');
+      sessionStorage.removeItem('flightrights_byok_model');
+      sessionStorage.removeItem('flightrights_byok_key');
+      $('byokKey').value = '';
+      toast('Cleared sessionStorage credentials.');
+    });
+
+    // Init
+    $('voucherText').value = SAMPLE_AIRLINE_VOUCHER_FINE_PRINT;
+    applyI18n();
+    appendChat('agent', 'FlightRights deterministic browser agent ready (zero API key required). Select a quick action or type a query.');
+  </script>
+</body>
+</html>
