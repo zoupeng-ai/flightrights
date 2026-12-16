@@ -288,3 +288,45 @@ test('docs/js/*.mjs are byte-synced with src/*.mjs and docs/index.html has zero 
   assert.match(html, /https:\/\/zoupeng-ai\.github\.io\/contractlens\/bridge\/action-bridge\.html/);
   assert.match(html, /Visitor Consent Card/);
 });
+
+import { registerActions as registerFlightRightsBridgeActions } from '../docs/bridge/bridge-actions.js';
+
+test('bridge/bridge-actions.js registers public read-only actions with callerOrigins ["*"] and executes deterministically', () => {
+  const registered = [];
+  registerFlightRightsBridgeActions({ register: (def) => registered.push(def) });
+  assert.deepEqual(
+    registered.map((d) => d.name),
+    ['list_jurisdictions', 'evaluate_disruption', 'generate_claim_letter'],
+  );
+  for (const def of registered) {
+    assert.equal(def.effect, 'read');
+    assert.equal(def.availability, 'bridge');
+    assert.deepEqual(def.callerOrigins, ['*']);
+  }
+  const jRes = registered[0].execute();
+  assert.equal(jRes.count, 5);
+  const evalRes = registered[1].execute({
+    jurisdiction: 'EU261',
+    distanceKm: 6200,
+    arrivalDelayHours: 5,
+    cause: 'technical',
+  });
+  assert.equal(evalRes.compensationAmount, 600);
+  const letterRes = registered[2].execute({
+    jurisdiction: 'EU261',
+    lang: 'en',
+    airline: 'Lufthansa',
+    flightNumber: 'LH400',
+    distanceKm: 6200,
+    arrivalDelayHours: 5,
+    cause: 'technical',
+  });
+  assert.match(letterRes.body, /600/);
+});
+
+test('flightrights.network.json declares explicit honest limits in grounding_rules', () => {
+  const net = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/flightrights.network.json'), 'utf8'));
+  const rules = net.commondefs?.replacement_strings?.grounding_rules ?? '';
+  assert.match(rules, /\bcannot\b/i);
+  assert.match(rules, /\bdoes not\b/i);
+});

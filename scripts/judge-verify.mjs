@@ -40,6 +40,7 @@ const requiredFiles = [
   'docs/.well-known/nsdeploy.json',
   'docs/bridge/action-bridge.html',
   'docs/bridge/agent-manifest.json',
+  'docs/bridge/bridge-actions.js',
   'docs/architecture.svg',
   'DEVPOST_SUBMISSION.md',
 ];

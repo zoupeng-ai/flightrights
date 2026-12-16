@@ -8,7 +8,7 @@
   ],
   "actions": {
     "version": 1,
-    "module": "../js/site-actions.mjs",
+    "module": "./bridge-actions.js",
     "agentTools": [
       "evaluate_disruption",
       "generate_claim_letter",
