@@ -41,6 +41,9 @@ const requiredFiles = [
   'docs/bridge/action-bridge.html',
   'docs/bridge/agent-manifest.json',
   'docs/bridge/bridge-actions.js',
+  'docs/runtime/action-bridge.js',
+  'docs/runtime/action-transport.js',
+  'docs/runtime/actions.js',
   'docs/architecture.svg',
   'DEVPOST_SUBMISSION.md',
 ];

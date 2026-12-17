@@ -619,43 +619,70 @@
       $('letterOutput').value = `Subject: ${letter.subject}\n\n${letter.body}`;
     }
 
-    // --- CROSS-ORIGIN CONSENT CARD CALL TO CONTRACTLENS ---
+    // --- CROSS-ORIGIN CONSENT CARD CALL TO CONTRACTLENS (nsdeploy-actions-v1) ---
     function callContractLensPeer(clauseText) {
       return new Promise((resolve, reject) => {
-        const frame = $('contractlensBridgeFrame');
-        if (!frame || !frame.contentWindow) {
-          reject(new Error('ContractLens Action Bridge iframe is unavailable.'));
-          return;
-        }
+        const iframe = document.createElement('iframe');
+        iframe.hidden = true;
+        iframe.style.display = 'none';
+        iframe.sandbox = 'allow-scripts allow-same-origin';
+        iframe.src = `${CONTRACTLENS_ORIGIN}/contractlens/bridge/action-bridge.html`;
+
         const requestId = `fr-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
-        const timer = setTimeout(() => {
+        let settled = false;
+        let port = null;
+        const cleanup = () => {
+          clearTimeout(timer);
           window.removeEventListener('message', onMsg);
+          if (port) {
+            try { port.close(); } catch {}
+            port = null;
+          }
+          iframe.remove();
+        };
+
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
           reject(new Error('Peer Action Bridge timed out (offline or cross-origin blocked).'));
         }, 6000);
 
         function onMsg(event) {
-          if (event.origin !== CONTRACTLENS_ORIGIN) return;
+          if (settled) return;
+          if (event.origin !== CONTRACTLENS_ORIGIN || event.source !== iframe.contentWindow) return;
           const data = event.data;
-          if (!data || data.type !== 'nsdeploy-action-result' || data.requestId !== requestId) return;
-          clearTimeout(timer);
-          window.removeEventListener('message', onMsg);
-          if (!data.ok) {
-            reject(new Error(data.error || 'Peer returned an error.'));
-          } else {
-            resolve(data.result);
+          if (data?.protocol === 'nsdeploy-actions-v1' && data?.type === 'ready' && !port) {
+            const channel = new MessageChannel();
+            port = channel.port1;
+            port.onmessage = ({ data: reply }) => {
+              if (settled || reply?.id !== 1) return;
+              settled = true;
+              cleanup();
+              if (!reply.ok) {
+                reject(new Error(reply.error || 'Peer returned an error.'));
+              } else {
+                resolve(reply.value);
+              }
+            };
+            iframe.contentWindow.postMessage(
+              { protocol: 'nsdeploy-actions-v1', type: 'connect' },
+              CONTRACTLENS_ORIGIN,
+              [channel.port2],
+            );
+            port.postMessage({
+              id: 1,
+              type: 'execute',
+              name: 'audit_clause_text',
+              args: { text: clauseText, lang: lang === 'zh' ? 'zh' : 'en' },
+              requestId,
+              slyData: {},
+            });
           }
         }
 
         window.addEventListener('message', onMsg);
-        frame.contentWindow.postMessage(
-          {
-            type: 'nsdeploy-action-call',
-            requestId,
-            action: 'audit_clause_text',
-            params: { text: clauseText, lang: lang === 'zh' ? 'zh' : 'en' },
-          },
-          CONTRACTLENS_ORIGIN,
-        );
+        document.body.appendChild(iframe);
       });
     }
 
